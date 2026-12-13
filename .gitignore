@@ -1,0 +1,26 @@
+# Secretos y variables de entorno
+.env
+.env.*
+
+# Despliegue local y cachés
+.vercel/
+node_modules/
+dist/
+*.log
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores e IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Archivos temporales y copias de seguridad
+*.tmp
+*.bak
+*.orig

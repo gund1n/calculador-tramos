@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f4ee">
+  <title>¿Te compensa aceptar la subida? — Calculadora de salto de tramo del IRPF</title>
+  <meta name="description" content="Calculadora de salto de tramo del IRPF en España: descubre en 10 segundos cuánto neto extra te llevas al aceptar una subida salarial, tu tipo medio, marginal y el reparto por tramos. Orientativa y sin datos personales.">
+  <link rel="canonical" href="https://calculador-tramos-psi.vercel.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="Calculadora de subida salarial e IRPF">
+  <meta property="og:url" content="https://calculador-tramos-psi.vercel.app/">
+  <meta property="og:title" content="¿Te compensa aceptar la subida? Descubre cuánto te llevas en neto">
+  <meta property="og:description" content="Introduce tu sueldo bruto y subida salarial para ver en 10 segundos cuánto neto extra te llevas al año y cómo se reparte cada euro por tramos del IRPF.">
+  <meta property="og:image" content="https://calculador-tramos-psi.vercel.app/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta property="og:image:alt" content="¿Te compensa aceptar la subida? Ejemplo: 39.000 € + 3.000 € supone +1.818,60 € netos extra al año.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="¿Te compensa aceptar la subida?">
+  <meta name="twitter:description" content="Descubre cuánto te llevas en neto en 10 segundos: neto extra al año, tipo medio, marginal y reparto por tramos del IRPF. Orientativa y sin guardar datos.">
+  <meta name="twitter:image" content="https://calculador-tramos-psi.vercel.app/og-image.png">
+  <meta name="twitter:image:alt" content="¿Te compensa aceptar la subida? Ejemplo: 39.000 € + 3.000 € supone +1.818,60 € netos extra al año.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <p class="eyebrow">Calculadora orientativa<span class="desktop-only-inline"> · Escala general de referencia</span><span class="mobile-only-inline"> · IRPF</span></p>
+      <h1>¿Te compensa aceptar la subida?</h1>
+      <p class="lead">
+        Descubre cuánto te llevas en neto en 10 segundos.<span class="desktop-only-inline"> El IRPF es <strong>progresivo por tramos</strong>: el porcentaje más alto solo se aplica a la parte que supera el límite, nunca a todo tu salario.</span>
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card input-card" aria-labelledby="titulo-datos">
+      <div class="section-head">
+        <h2 id="titulo-datos">Tus cifras anuales</h2>
+        <p class="muted">Sin datos personales · Cálculo local</p>
+      </div>
+
+      <div class="mode-switch" id="modo-entrada" role="group" aria-label="Cómo introducir la subida">
+        <button type="button" id="btn-modo-subida" class="mode-btn is-active" data-mode="subida" aria-pressed="true">
+          Sé la subida
+        </button>
+        <button type="button" id="btn-modo-nuevo" class="mode-btn" data-mode="nuevo" aria-pressed="false">
+          Sé mi nuevo sueldo
+        </button>
+      </div>
+
+      <form id="irpf-form" class="input-grid" novalidate>
+        <div class="field">
+          <label for="sueldo-bruto" id="label-sueldo-bruto">Sueldo bruto anual</label>
+          <div class="input-wrap">
+            <input
+              id="sueldo-bruto"
+              name="sueldoBruto"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              value="39.000 €"
+              aria-describedby="ayuda-sueldo"
+            >
+          </div>
+          <span id="ayuda-sueldo" class="field-hint">Antes de la subida salarial.</span>
+        </div>
+
+        <div class="field">
+          <label for="subida-salarial" id="label-subida-salarial">Subida salarial anual</label>
+          <div class="input-wrap">
+            <input
+              id="subida-salarial"
+              name="subidaSalarial"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              value="3.000 €"
+              aria-describedby="ayuda-subida modo-nuevo-nota"
+            >
+          </div>
+          <span id="ayuda-subida" class="field-hint">Incremento bruto que recibirías al año.</span>
+        </div>
+      </form>
+
+      <p id="modo-nuevo-nota" class="mode-note" aria-live="polite" hidden></p>
+
+      <div class="slider-row">
+        <div class="slider-head">
+          <label for="subida-slider">Mueve la subida salarial</label>
+          <span id="subida-slider-valor" class="slider-value">+3.000 €</span>
+        </div>
+        <input
+          id="subida-slider"
+          type="range"
+          min="0"
+          max="30000"
+          step="100"
+          value="3000"
+          aria-label="Deslizador de subida salarial anual bruta"
+        >
+        <div class="slider-scale" aria-hidden="true">
+          <span>0 €</span>
+          <span>15.000 €</span>
+          <span>30.000 €</span>
+        </div>
+      </div>
+
+      <div class="presets" aria-label="Retos rápidos de salto de tramo">
+        <span class="presets-label">Comprueba un salto de tramo:</span>
+        <div class="presets-grid">
+          <button type="button" class="preset-btn" data-sueldo="23500" data-subida="2000">
+            <span class="preset-nums"><span>23.500<span class="desktop-only-inline">&nbsp;€</span></span> <span>+&nbsp;2.000&nbsp;€</span></span>
+            <span class="preset-tag">Salto al 30&nbsp;%</span>
+          </button>
+          <button type="button" class="preset-btn is-active" data-sueldo="39000" data-subida="3000">
+            <span class="preset-nums"><span>39.000<span class="desktop-only-inline">&nbsp;€</span></span> <span>+&nbsp;3.000&nbsp;€</span></span>
+            <span class="preset-tag">Salto al 37&nbsp;%</span>
+          </button>
+          <button type="button" class="preset-btn" data-sueldo="64000" data-subida="4000">
+            <span class="preset-nums"><span>64.000<span class="desktop-only-inline">&nbsp;€</span></span> <span>+&nbsp;4.000&nbsp;€</span></span>
+            <span class="preset-tag">Salto al 45&nbsp;%</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="advanced-panel" id="ajustes-avanzados">
+        <button
+          type="button"
+          id="btn-toggle-avanzados"
+          class="advanced-trigger"
+          aria-expanded="false"
+          aria-controls="ajustes-avanzados-contenido"
+        >
+          <span class="advanced-trigger-text">
+            <span class="advanced-trigger-title">Ajustes avanzados (opcional)</span>
+            <span class="advanced-trigger-sub">Comunidad autónoma, hijos, discapacidad y situación familiar</span>
+          </span>
+          <span class="advanced-trigger-meta">
+            <span id="ajustes-resumen-tag" class="advanced-tag">Por defecto</span>
+            <svg class="advanced-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.5 6L8 10.5L12.5 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"/>
+            </svg>
+          </span>
+        </button>
+
+        <div class="advanced-collapse" id="ajustes-avanzados-contenido" aria-hidden="true">
+          <div class="advanced-collapse-inner">
+            <div class="advanced-body">
+              <p class="advanced-intro-mobile">Comunidad autónoma, hijos, discapacidad y situación familiar.</p>
+              <div class="advanced-grid">
+                <div class="field">
+                  <label for="ajuste-comunidad">Comunidad autónoma</label>
+                  <select id="ajuste-comunidad" name="comunidad">
+                    <option value="general">Escala general de referencia (por defecto)</option>
+                    <option value="andalucia">Andalucía</option>
+                    <option value="aragon">Aragón</option>
+                    <option value="asturias">Principado de Asturias</option>
+                    <option value="baleares">Illes Balears</option>
+                    <option value="canarias">Canarias</option>
+                    <option value="cantabria">Cantabria</option>
+                    <option value="castilla-mancha">Castilla-La Mancha</option>
+                    <option value="castilla-leon">Castilla y León</option>
+                    <option value="cataluna">Cataluña</option>
+                    <option value="valencia">Comunitat Valenciana</option>
+                    <option value="extremadura">Extremadura</option>
+                    <option value="galicia">Galicia</option>
+                    <option value="madrid">Comunidad de Madrid</option>
+                    <option value="murcia">Región de Murcia</option>
+                    <option value="la-rioja">La Rioja</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="ajuste-situacion">Situación familiar</label>
+                  <select id="ajuste-situacion" name="situacion">
+                    <option value="individual">Individual, menor de 65 años (por defecto)</option>
+                    <option value="monoparental">Monoparental conjunta (−2.150 € base)</option>
+                    <option value="conjunta">Matrimonio conjunta (−3.400 € base)</option>
+                    <option value="mayor65">Contribuyente ≥ 65 años (+1.150 € mínimo)</option>
+                    <option value="mayor75">Contribuyente ≥ 75 años (+2.550 € mínimo)</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="ajuste-hijos">Hijos a cargo</label>
+                  <select id="ajuste-hijos" name="hijos">
+                    <option value="0">Sin hijos (por defecto)</option>
+                    <option value="1">1 hijo (+2.400 €)</option>
+                    <option value="2">2 hijos (+5.100 €)</option>
+                    <option value="3">3 hijos (+9.100 €)</option>
+                    <option value="4">4 hijos (+13.600 €)</option>
+                    <option value="5">5 hijos (+18.100 €)</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="ajuste-menores3">Hijos menores de 3 años</label>
+                  <select id="ajuste-menores3" name="menores3" disabled>
+                    <option value="0">Ninguno</option>
+                    <option value="1">1 menor de 3 años (+2.800 €)</option>
+                    <option value="2">2 menores de 3 años (+5.600 €)</option>
+                    <option value="3">3 menores de 3 años (+8.400 €)</option>
+                  </select>
+                </div>
+
+                <div class="field field-full">
+                  <label for="ajuste-discapacidad">Discapacidad acreditada</label>
+                  <select id="ajuste-discapacidad" name="discapacidad">
+                    <option value="ninguna">Sin discapacidad (por defecto)</option>
+                    <option value="33">Del 33 % al 64 % (+3.000 € mínimo)</option>
+                    <option value="33_asistencia">Del 33 % al 64 % con movilidad reducida (+6.000 € mínimo)</option>
+                    <option value="65">Igual o superior al 65 % (+12.000 € mínimo con asistencia)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="advanced-summary-box" id="mpf-desglose" aria-live="polite">
+                <!-- Desglose del mínimo personal y familiar -->
+              </div>
+
+              <div class="advanced-footer">
+                <span class="muted">País Vasco y Navarra aplican régimen foral propio (no incluido).</span>
+                <button type="button" id="btn-reset-avanzados" class="reset-link" hidden>Restablecer por defecto</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="hero-result" id="resultado-principal" aria-live="polite">
+      <h2 class="hero-gain" id="hero-gain-heading">
+        Te llevas <span id="res-neto-extra" class="hero-neto-num">+1.818,60 €</span> netos al año
+      </h2>
+      <p class="hero-sub" id="res-neto-extra-detalle">+151,55 €/mes en 12 pagas · Te quedas el 60,62 % de la subida</p>
+      <p class="hero-trust" id="hero-trust-note">Orientativo · Escala general de referencia por defecto (tu CCAA en Ajustes avanzados) · Sin guardar tus datos</p>
+      <div class="callout-actions">
+        <button type="button" id="btn-enviar-duda" class="action-btn action-btn-primary">Enviar a quien tenga la duda</button>
+        <button type="button" id="btn-copiar-enlace" class="action-btn action-btn-secondary">Copiar enlace</button>
+        <div class="callout-meta-row">
+          <button type="button" id="btn-descargar-img" class="secondary-text-link">Guardar tarjeta resumen</button>
+          <span id="accion-estado" class="copy-status" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="deep-dive" id="veredicto-tramos" aria-labelledby="titulo-explicacion">
+      <div id="veredicto-cabecera" aria-live="polite">
+        <!-- Insignia y titular corto rellenados por app.js -->
+      </div>
+
+      <div class="step-panel" id="explicacion-paso-panel">
+        <button
+          type="button"
+          id="btn-toggle-explicacion"
+          class="step-toggle"
+          aria-expanded="false"
+          aria-controls="veredicto-detalle-wrap"
+        >
+          <span>Ver explicación paso a paso</span>
+          <svg class="step-chevron" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3.5 6L8 10.5L12.5 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"/>
+          </svg>
+        </button>
+        <div class="step-collapse" id="veredicto-detalle-wrap">
+          <div class="step-collapse-inner">
+            <p class="mobile-progressive-note">
+              El IRPF es <strong>progresivo por tramos</strong>: el porcentaje más alto solo se aplica a la parte que supera el límite, nunca a todo tu salario.
+            </p>
+            <div id="veredicto-contenido" aria-live="polite">
+              <!-- Líneas del desglose rellenadas por app.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="metrics-grid metrics-three" aria-label="Detalle fiscal antes y después">
+        <article class="metric-card">
+          <p class="metric-label">Tipo medio efectivo</p>
+          <div class="before-after">
+            <div>
+              <span class="ba-tag">Antes</span>
+              <strong id="res-medio-antes">0,00 %</strong>
+            </div>
+            <span class="ba-arrow" aria-hidden="true">→</span>
+            <div>
+              <span class="ba-tag">Después</span>
+              <strong id="res-medio-despues">0,00 %</strong>
+            </div>
+          </div>
+          <p class="metric-sub" id="res-medio-diff">IRPF sobre el sueldo bruto total.</p>
+        </article>
+
+        <article class="metric-card">
+          <p class="metric-label">Tipo marginal (último tramo)</p>
+          <div class="before-after">
+            <div>
+              <span class="ba-tag">Antes</span>
+              <strong id="res-marginal-antes">0 %</strong>
+            </div>
+            <span class="ba-arrow" aria-hidden="true">→</span>
+            <div>
+              <span class="ba-tag">Después</span>
+              <strong id="res-marginal-despues">0 %</strong>
+            </div>
+          </div>
+          <p class="metric-sub" id="res-marginal-diff">Solo afecta a los euros de ese tramo.</p>
+        </article>
+
+        <article class="metric-card metric-card-wide">
+          <p class="metric-label">Resumen anual estimado (tras SS e IRPF)</p>
+          <div class="before-after">
+            <div>
+              <span class="ba-tag">Antes</span>
+              <strong id="res-neto-antes">0 €</strong>
+            </div>
+            <span class="ba-arrow" aria-hidden="true">→</span>
+            <div>
+              <span class="ba-tag">Después</span>
+              <strong id="res-neto-despues">0 €</strong>
+            </div>
+          </div>
+          <p class="metric-sub" id="res-irpf-resumen">SS: 0 € → 0 € · IRPF: 0 € → 0 €</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="card chart-card" aria-labelledby="titulo-grafico">
+      <div class="chart-header">
+        <div>
+          <h2 id="titulo-grafico">Cuánto dinero entra en cada tramo del IRPF</h2>
+          <p class="muted">Cada barra muestra cuántos euros de tu base liquidable actual y de la subida caen en cada tramo.</p>
+        </div>
+        <div class="legend" aria-label="Leyenda del gráfico">
+          <span class="legend-item"><span class="swatch swatch-base"></span>Base actual</span>
+          <span class="legend-item"><span class="swatch swatch-raise"></span>Subida en base</span>
+        </div>
+      </div>
+
+      <div class="chart-container" id="chart-container">
+        <svg id="tramos-chart" class="bar-chart" viewBox="0 0 490 285" role="img" aria-labelledby="chart-title chart-desc">
+          <title id="chart-title">Gráfico de barras de dinero por tramo del IRPF</title>
+          <desc id="chart-desc">Muestra los euros del sueldo actual y de la subida salarial asignados a cada uno de los seis tramos de la escala general del IRPF.</desc>
+        </svg>
+        <div id="chart-tooltip" class="chart-tooltip" hidden role="status"></div>
+      </div>
+
+      <div class="table-panel" id="tabla-tramos-panel">
+        <button
+          type="button"
+          id="btn-toggle-tabla"
+          class="step-toggle table-toggle"
+          aria-expanded="false"
+          aria-controls="tabla-tramos-wrap"
+        >
+          <span>Ver desglose completo por tramos</span>
+          <svg class="step-chevron" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3.5 6L8 10.5L12.5 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"/>
+          </svg>
+        </button>
+
+        <div class="table-collapse" id="tabla-tramos-wrap">
+          <div class="table-collapse-inner">
+            <div class="table-wrap">
+              <table class="breakdown-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Tramo (base liquidable)</th>
+                    <th scope="col">Tipo</th>
+                    <th scope="col" class="num">Base actual</th>
+                    <th scope="col" class="num">Subida en tramo</th>
+                    <th scope="col" class="num">IRPF del tramo</th>
+                    <th scope="col" class="num">Neto extra en tramo</th>
+                  </tr>
+                </thead>
+                <tbody id="tramos-tbody">
+                  <!-- Rellenado dinámicamente por app.js -->
+                </tbody>
+                <tfoot id="tramos-tfoot">
+                  <!-- Rellenado dinámicamente por app.js -->
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card explainer-card" aria-labelledby="titulo-como-funciona">
+      <h2 id="titulo-como-funciona">Cómo se reparte tu subida entre tramos</h2>
+      <div class="explainer-grid">
+        <div>
+          <h3>Tramos como cubos independientes</h3>
+          <p>
+            Cada tramo funciona como un cubo independiente. Los primeros 12.450 € de base liquidable tributan al 19 %, los siguientes 7.750 € al 24 %, los siguientes 15.000 € al 30 %... y solo el exceso pasa al tipo siguiente.
+          </p>
+        </div>
+        <div>
+          <h3>Por qué en neto siempre sumas</h3>
+          <p>
+            Al cambiar de tramo, el porcentaje nuevo únicamente se aplica a la parte que supera el límite, nunca a todo tu salario. Por eso en neto anual siempre cobras más cuando aceptas una subida.
+          </p>
+        </div>
+        <div>
+          <h3>¿Por qué a veces cambia la retención de la nómina?</h3>
+          <p>
+            En la nómina mensual, las empresas aplican retenciones estimadas según tus ingresos y situación familiar. Un ajuste puntual de retención puede alterar una nómina concreta, pero en la declaración anual del IRPF todo se regulariza por tramos progresivos.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <aside class="disclaimer" id="bloque-supuestos" aria-labelledby="titulo-aviso">
+      <button
+        type="button"
+        id="btn-toggle-supuestos"
+        class="disclaimer-trigger"
+        aria-expanded="false"
+        aria-controls="supuestos-contenido"
+      >
+        <span id="titulo-aviso">Supuestos, aviso orientativo y privacidad</span>
+        <svg class="disclaimer-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M3.5 6L8 10.5L12.5 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"/>
+        </svg>
+      </button>
+      <div class="disclaimer-collapse" id="supuestos-contenido">
+        <div class="disclaimer-collapse-inner">
+          <ul>
+            <li>
+              <strong>Qué se tiene en cuenta por defecto:</strong> cotización orientativa a la Seguridad Social 2026 (6,50 % hasta el tope anual de 61.214,40 € más cuota adicional de solidaridad), 2.000 € de otros gastos deducibles de rendimientos del trabajo, <strong>escala general de referencia del IRPF</strong> (19 %, 24 %, 30 %, 37 %, 45 % y 47 %) y <strong>mínimo personal general de 5.550 €</strong> (tributación individual, menor de 65 años, sin hijos y sin discapacidad).
+            </li>
+            <li>
+              <strong>Qué cambia solo si abres «Ajustes avanzados»:</strong> sustituye la tarifa autonómica de referencia por la escala de la <strong>comunidad autónoma</strong> elegida (régimen común), añade el <strong>mínimo por descendientes</strong> (hijos y menores de 3 años), el <strong>mínimo por discapacidad</strong> (y gastos de asistencia) y los ajustes de <strong>situación familiar</strong> (reducción en base por tributación conjunta/monoparental o incremento de mínimo en mayores de 65/75 años). En declaraciones individuales con dos progenitores, el mínimo por hijos suele prorratearse al 50 %; aquí se muestra el importe íntegro de referencia.
+            </li>
+            <li>
+              <strong>Solo orientativo, no es asesoramiento fiscal personalizado:</strong> no incluye deducciones autonómicas o estatales particulares, reducciones específicas por rentas bajas del trabajo ni los regímenes forales de País Vasco y Navarra.
+            </li>
+            <li>
+              <strong>Privacidad total:</strong> no solicitamos datos personales, no utilizamos cookies ni almacenamiento local y no guardamos ni enviamos tus cifras a ningún servidor.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Herramienta divulgativa sobre el funcionamiento progresivo del IRPF · Cálculo 100 % local en tu navegador.</p>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
