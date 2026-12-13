@@ -550,6 +550,49 @@ function calcularIRPF(sueldoBrutoInput, subidaInput, opcionesInput = {}) {
   };
 }
 
+/**
+ * Calcula el salario neto anual y por paga (12 o 14 pagas) reutilizando
+ * directamente calcularIRPF(sueldoBruto, 0, opciones) sin duplicar ninguna fórmula.
+ */
+function calcularSalarioNeto(sueldoBrutoInput, numPagasInput = 12, opcionesInput = {}) {
+  const numPagas = Number(numPagasInput) === 14 ? 14 : 12;
+  const base = calcularIRPF(sueldoBrutoInput, 0, opcionesInput);
+  const sueldoBruto = base.sueldoAntes;
+  const ssAnual = base.ssAntes;
+  const irpfAnual = base.irpfAntes;
+  const netoAnual = base.netoAntes;
+  const netoPorPaga = netoAnual / numPagas;
+  const neto12Pagas = netoAnual / 12;
+  const neto14Pagas = netoAnual / 14;
+
+  const pctNeto = sueldoBruto > 0 ? (netoAnual / sueldoBruto) * 100 : 0;
+  const pctSS = sueldoBruto > 0 ? (ssAnual / sueldoBruto) * 100 : 0;
+  const pctIRPF = sueldoBruto > 0 ? (irpfAnual / sueldoBruto) * 100 : 0;
+
+  return {
+    sueldoBruto,
+    numPagas,
+    ssAnual,
+    baseLiquidable: base.baseLiquidableAntes,
+    cuotaMinimo: base.cuotaMinimoAntes,
+    irpfAnual,
+    netoAnual,
+    netoPorPaga,
+    neto12Pagas,
+    neto14Pagas,
+    retencionEfectiva: base.tipoMedioAntes,
+    tipoMarginal: base.baseLiquidableAntes > 0 ? base.tipoMarginalAntes : 0,
+    pctNeto,
+    pctSS,
+    pctIRPF,
+    comunidadKey: base.comunidadKey,
+    comunidadNombre: base.comunidadNombre,
+    mpf: base.mpf,
+    esPersonalizado: base.esPersonalizado,
+    tramos: base.tramos
+  };
+}
+
 function computeNiceMax(maxVal) {
   if (maxVal <= 0) return 20000;
   const roughStep = maxVal / 4;
@@ -636,16 +679,33 @@ if (typeof document !== 'undefined') {
 
   const SHARE_TITLE = '¿Te compensa aceptar la subida?';
   const SHARE_TEXT = '¿Te compensa aceptar la subida? Descubre cuánto te llevas en neto:';
+  const NETO_SHARE_TITLE = 'Calculadora de salario neto en España';
+  const NETO_SHARE_TEXT = 'Calcula cuánto te queda en salario neto al año y al mes (12 o 14 pagas):';
+  const TOOL_META = {
+    subida: {
+      docTitle: '¿Te compensa aceptar la subida? — Calculadora de salto de tramo del IRPF',
+      h1: '¿Te compensa aceptar la subida?',
+      leadShort: 'Descubre cuánto te llevas en neto en 10 segundos.',
+      leadExtra: ' El IRPF es <strong>progresivo por tramos</strong>: el porcentaje más alto solo se aplica a la parte que supera el límite, nunca a todo tu salario.'
+    },
+    neto: {
+      docTitle: 'Calculadora de salario neto en España — 12 o 14 pagas e IRPF',
+      h1: '¿Cuánto te queda en salario neto?',
+      leadShort: 'Calcula tu neto anual y por paga en 10 segundos.',
+      leadExtra: ' Estimación orientativa con Seguridad Social 2026, tramos progresivos del IRPF y tus ajustes autonómicos o familiares.'
+    }
+  };
 
-  function getCanonicalShareUrl() {
+  function getCanonicalShareUrl(tool = 'subida') {
+    const hash = tool === 'neto' ? '#salario-neto' : '';
     if (
       typeof window !== 'undefined' &&
       window.location &&
       (window.location.protocol === 'http:' || window.location.protocol === 'https:')
     ) {
-      return `${window.location.origin}${window.location.pathname}`;
+      return `${window.location.origin}${window.location.pathname}${hash}`;
     }
-    return 'https://calculador-tramos-psi.vercel.app/';
+    return `https://calculador-tramos-psi.vercel.app/${hash}`;
   }
 
   async function copyTextToClipboard(text) {
@@ -1025,6 +1085,14 @@ if (typeof document !== 'undefined') {
   }
 
   const els = {
+    toolTabs: Array.from(document.querySelectorAll('.tool-tab')),
+    panelSubida: document.getElementById('panel-subida'),
+    panelNeto: document.getElementById('panel-salario-neto'),
+    siteH1: document.getElementById('site-h1'),
+    siteLeadShort: document.getElementById('site-lead-short'),
+    siteLeadExtra: document.getElementById('site-lead-extra'),
+    ajustesSlotSubida: document.getElementById('ajustes-slot-subida'),
+    ajustesSlotNeto: document.getElementById('ajustes-slot-neto'),
     modeBtns: Array.from(document.querySelectorAll('.mode-btn')),
     labelSueldo: document.getElementById('label-sueldo-bruto'),
     labelSubida: document.getElementById('label-subida-salarial'),
@@ -1034,7 +1102,40 @@ if (typeof document !== 'undefined') {
     subidaInput: document.getElementById('subida-salarial'),
     subidaSlider: document.getElementById('subida-slider'),
     subidaSliderValor: document.getElementById('subida-slider-valor'),
-    presetBtns: Array.from(document.querySelectorAll('.preset-btn')),
+    presetBtns: Array.from(document.querySelectorAll('.preset-btn[data-sueldo]')),
+    netoSueldoInput: document.getElementById('neto-sueldo-bruto'),
+    netoPagasInputs: Array.from(document.querySelectorAll('input[name="netoPagas"]')),
+    netoPresetBtns: Array.from(document.querySelectorAll('.neto-preset-btn')),
+    netoResAnual: document.getElementById('neto-res-anual'),
+    netoResPorPaga: document.getElementById('neto-res-por-paga'),
+    netoHeroTrustNote: document.getElementById('neto-hero-trust-note'),
+    btnNetoCompartir: document.getElementById('btn-neto-compartir'),
+    btnNetoCopiar: document.getElementById('btn-neto-copiar'),
+    netoAccionEstado: document.getElementById('neto-accion-estado'),
+    netoLabelPaga: document.getElementById('neto-label-paga'),
+    netoMetricPaga: document.getElementById('neto-metric-paga'),
+    netoMetricPagaAlt: document.getElementById('neto-metric-paga-alt'),
+    netoMetricSS: document.getElementById('neto-metric-ss'),
+    netoMetricSSPct: document.getElementById('neto-metric-ss-pct'),
+    netoMetricIRPF: document.getElementById('neto-metric-irpf'),
+    netoMetricRetencion: document.getElementById('neto-metric-retencion'),
+    netoMetricMarginal: document.getElementById('neto-metric-marginal'),
+    netoMetricMarginalSub: document.getElementById('neto-metric-marginal-sub'),
+    netoBarraBruto: document.getElementById('neto-barra-bruto'),
+    netoBarra: document.getElementById('neto-barra-proporcional'),
+    netoSegNeto: document.getElementById('neto-seg-neto'),
+    netoSegNetoTxt: document.getElementById('neto-seg-neto-txt'),
+    netoSegIrpf: document.getElementById('neto-seg-irpf'),
+    netoSegIrpfTxt: document.getElementById('neto-seg-irpf-txt'),
+    netoSegSS: document.getElementById('neto-seg-ss'),
+    netoSegSSTxt: document.getElementById('neto-seg-ss-txt'),
+    netoLegNetoPct: document.getElementById('neto-leg-neto-pct'),
+    netoLegNetoEur: document.getElementById('neto-leg-neto-eur'),
+    netoLegIrpfPct: document.getElementById('neto-leg-irpf-pct'),
+    netoLegIrpfEur: document.getElementById('neto-leg-irpf-eur'),
+    netoLegSSPct: document.getElementById('neto-leg-ss-pct'),
+    netoLegSSEur: document.getElementById('neto-leg-ss-eur'),
+    netoExplicacionBreve: document.getElementById('neto-explicacion-breve'),
     advancedPanel: document.getElementById('ajustes-avanzados'),
     btnToggleAvanzados: document.getElementById('btn-toggle-avanzados'),
     advancedCollapse: document.getElementById('ajustes-avanzados-contenido'),
@@ -1642,9 +1743,181 @@ if (typeof document !== 'undefined') {
     };
   }
 
+  let activeTool = 'subida';
   let inputMode = 'subida';
   let ultimoResultado = null;
   let estadoTimeoutId = null;
+  let netoEstadoTimeoutId = null;
+
+  function getSelectedPagas() {
+    const checked = els.netoPagasInputs.find((inp) => inp.checked);
+    return checked && Number(checked.value) === 14 ? 14 : 12;
+  }
+
+  function setNetoAccionEstado(mensaje) {
+    if (!els.netoAccionEstado) return;
+    els.netoAccionEstado.textContent = mensaje;
+    if (netoEstadoTimeoutId) clearTimeout(netoEstadoTimeoutId);
+    netoEstadoTimeoutId = setTimeout(() => {
+      els.netoAccionEstado.textContent = '';
+    }, 3000);
+  }
+
+  function renderSalarioNeto(sueldoVal, opciones) {
+    if (!els.netoResAnual) return;
+    const pagas = getSelectedPagas();
+    const n = calcularSalarioNeto(sueldoVal, pagas, opciones);
+    const altPagas = pagas === 12 ? 14 : 12;
+    const altVal = pagas === 12 ? n.neto14Pagas : n.neto12Pagas;
+
+    els.netoResAnual.textContent = formatEuro(n.netoAnual);
+    if (els.netoResPorPaga) {
+      els.netoResPorPaga.textContent = `${formatEuro(n.netoPorPaga)} por paga (${pagas} pagas) · Retención estimada: ${formatPct(n.retencionEfectiva)}`;
+    }
+    if (els.netoHeroTrustNote) {
+      els.netoHeroTrustNote.textContent = n.comunidadKey === 'general'
+        ? 'Estimación anual orientativa, no es una nómina exacta · Escala general de referencia por defecto (tu CCAA en Ajustes avanzados) · Sin guardar tus datos'
+        : `Estimación anual orientativa, no es una nómina exacta · Escala de ${n.comunidadNombre} (Ajustes avanzados) · Sin guardar tus datos`;
+    }
+
+    if (els.netoLabelPaga) els.netoLabelPaga.textContent = `Neto por paga (${pagas} pagas)`;
+    if (els.netoMetricPaga) els.netoMetricPaga.textContent = formatEuro(n.netoPorPaga);
+    if (els.netoMetricPagaAlt) els.netoMetricPagaAlt.textContent = `En ${altPagas} pagas: ${formatEuro(altVal)}`;
+
+    if (els.netoMetricSS) els.netoMetricSS.textContent = formatEuro(n.ssAnual);
+    if (els.netoMetricSSPct) els.netoMetricSSPct.textContent = `${formatPct(n.pctSS)} del bruto`;
+
+    if (els.netoMetricIRPF) els.netoMetricIRPF.textContent = formatEuro(n.irpfAnual);
+    if (els.netoMetricRetencion) els.netoMetricRetencion.textContent = `Retención efectiva: ${formatPct(n.retencionEfectiva)}`;
+
+    if (els.netoMetricMarginal) els.netoMetricMarginal.textContent = n.tipoMarginal > 0 ? formatRatePct(n.tipoMarginal) : '0 %';
+    if (els.netoMetricMarginalSub) {
+      els.netoMetricMarginalSub.textContent = n.tipoMarginal > 0
+        ? 'Solo sobre la parte que entra en ese tramo'
+        : 'Base liquidable en 0 €';
+    }
+
+    if (els.netoBarraBruto) els.netoBarraBruto.textContent = `Total: ${formatEuro(n.sueldoBruto)}`;
+
+    const pctNetoRound = Math.round(n.pctNeto * 10) / 10;
+    const pctIrpfRound = Math.round(n.pctIRPF * 10) / 10;
+    const pctSSRound = Math.round(n.pctSS * 10) / 10;
+
+    if (els.netoSegNeto) {
+      els.netoSegNeto.style.width = n.sueldoBruto > 0 ? `${n.pctNeto}%` : '0%';
+      els.netoSegNeto.hidden = n.pctNeto <= 0;
+    }
+    if (els.netoSegNetoTxt) {
+      els.netoSegNetoTxt.textContent = n.pctNeto >= 24
+        ? `Neto ${String(pctNetoRound).replace('.', ',')} %`
+        : (n.pctNeto >= 13 ? `${String(pctNetoRound).replace('.', ',')} %` : '');
+    }
+
+    if (els.netoSegIrpf) {
+      els.netoSegIrpf.style.width = n.sueldoBruto > 0 ? `${n.pctIRPF}%` : '0%';
+      els.netoSegIrpf.hidden = n.pctIRPF <= 0;
+    }
+    if (els.netoSegIrpfTxt) {
+      els.netoSegIrpfTxt.textContent = n.pctIRPF >= 28
+        ? `IRPF ${String(pctIrpfRound).replace('.', ',')} %`
+        : (n.pctIRPF >= 13 ? `${String(pctIrpfRound).replace('.', ',')} %` : '');
+    }
+
+    if (els.netoSegSS) {
+      els.netoSegSS.style.width = n.sueldoBruto > 0 ? `${n.pctSS}%` : '0%';
+      els.netoSegSS.hidden = n.pctSS <= 0;
+    }
+    if (els.netoSegSSTxt) {
+      els.netoSegSSTxt.textContent = n.pctSS >= 22
+        ? `SS ${String(pctSSRound).replace('.', ',')} %`
+        : (n.pctSS >= 13 ? `${String(pctSSRound).replace('.', ',')} %` : '');
+    }
+
+    if (els.netoBarra) {
+      els.netoBarra.setAttribute(
+        'aria-label',
+        `Reparto del salario bruto (${formatEuro(n.sueldoBruto)}): salario neto ${formatPct(n.pctNeto)} (${formatEuro(n.netoAnual)}), IRPF estimado ${formatPct(n.pctIRPF)} (${formatEuro(n.irpfAnual)}) y Seguridad Social ${formatPct(n.pctSS)} (${formatEuro(n.ssAnual)}).`
+      );
+    }
+
+    if (els.netoLegNetoPct) els.netoLegNetoPct.textContent = formatPct(n.pctNeto);
+    if (els.netoLegNetoEur) els.netoLegNetoEur.textContent = formatEuro(n.netoAnual);
+    if (els.netoLegIrpfPct) els.netoLegIrpfPct.textContent = formatPct(n.pctIRPF);
+    if (els.netoLegIrpfEur) els.netoLegIrpfEur.textContent = formatEuro(n.irpfAnual);
+    if (els.netoLegSSPct) els.netoLegSSPct.textContent = formatPct(n.pctSS);
+    if (els.netoLegSSEur) els.netoLegSSEur.textContent = formatEuro(n.ssAnual);
+
+    if (els.netoExplicacionBreve) {
+      els.netoExplicacionBreve.replaceChildren();
+      if (n.sueldoBruto <= 0) {
+        els.netoExplicacionBreve.textContent = 'Introduce tu sueldo bruto anual para ver cómo se reparte entre salario neto, Seguridad Social e IRPF.';
+      } else {
+        const parts = [
+          'Para calcular el IRPF, de tus ', { strong: formatEuro(n.sueldoBruto) },
+          ' brutos se restan ', { strong: formatEuro(n.ssAnual) },
+          ' de Seguridad Social y ', { strong: formatEuro(OTROS_GASTOS_DEDUCIBLES) },
+          ' de otros gastos deducibles (que reducen la base, no el sueldo cobrado)'
+        ];
+        if (n.mpf.reduccionBaseFamiliar > 0) {
+          parts.push(' más ', { strong: formatEuro(n.mpf.reduccionBaseFamiliar) }, ' por tributación familiar');
+        }
+        parts.push(
+          ' para obtener una base liquidable de ', { strong: formatEuro(n.baseLiquidable) },
+          '. Sobre ella se aplican los tramos progresivos del IRPF (',
+          { strong: n.comunidadNombre },
+          ') descontando el efecto del mínimo personal y familiar (',
+          { strong: formatEuro(n.mpf.total) }, ').'
+        );
+        appendTextParts(els.netoExplicacionBreve, parts);
+      }
+    }
+
+    els.netoPresetBtns.forEach((btn) => {
+      const match = Number(btn.dataset.netoSueldo) === sueldoVal;
+      btn.classList.toggle('is-active', match);
+    });
+  }
+
+  function resolveToolFromHash() {
+    return window.location.hash.toLowerCase() === '#salario-neto' ? 'neto' : 'subida';
+  }
+
+  function applyActiveTool(nextTool, { updateHistory = false } = {}) {
+    const target = nextTool === 'neto' ? 'neto' : 'subida';
+    activeTool = target;
+
+    els.toolTabs.forEach((tab) => {
+      const isSelected = tab.dataset.tool === target;
+      tab.setAttribute('aria-selected', String(isSelected));
+      tab.setAttribute('tabindex', isSelected ? '0' : '-1');
+    });
+
+    if (els.panelSubida) els.panelSubida.hidden = target !== 'subida';
+    if (els.panelNeto) els.panelNeto.hidden = target !== 'neto';
+
+    if (els.advancedPanel) {
+      const slot = target === 'neto' ? els.ajustesSlotNeto : els.ajustesSlotSubida;
+      if (slot && els.advancedPanel.parentElement !== slot) {
+        slot.appendChild(els.advancedPanel);
+      }
+    }
+
+    const meta = TOOL_META[target];
+    if (meta) {
+      document.title = meta.docTitle;
+      if (els.siteH1) els.siteH1.textContent = meta.h1;
+      if (els.siteLeadShort) els.siteLeadShort.textContent = meta.leadShort;
+      if (els.siteLeadExtra) els.siteLeadExtra.innerHTML = meta.leadExtra;
+    }
+
+    if (updateHistory && typeof window !== 'undefined' && window.history && typeof window.history.pushState === 'function') {
+      const targetHash = target === 'neto' ? '#salario-neto' : '';
+      if (window.location.hash !== targetHash) {
+        const nextUrl = `${window.location.pathname}${window.location.search}${targetHash}`;
+        window.history.pushState({ tool: target }, '', nextUrl);
+      }
+    }
+  }
 
   function renderModeNote(sueldoVal, secondaryVal, subidaVal) {
     if (!els.modoNuevoNota) return;
@@ -1745,11 +2018,12 @@ if (typeof document !== 'undefined') {
     renderMetrics(resultado);
     renderChart(resultado);
     renderTable(resultado);
+    renderSalarioNeto(sueldoVal, opciones);
   }
 
   if (els.btnEnviarDuda) {
     els.btnEnviarDuda.addEventListener('click', async () => {
-      const shareUrl = getCanonicalShareUrl();
+      const shareUrl = getCanonicalShareUrl('subida');
       if (navigator.share && typeof navigator.share === 'function') {
         try {
           await navigator.share({
@@ -1772,9 +2046,40 @@ if (typeof document !== 'undefined') {
 
   if (els.btnCopiarEnlace) {
     els.btnCopiarEnlace.addEventListener('click', async () => {
-      const shareUrl = getCanonicalShareUrl();
+      const shareUrl = getCanonicalShareUrl('subida');
       const copied = await copyTextToClipboard(shareUrl);
       setAccionEstado(copied ? 'Enlace copiado.' : 'No se pudo copiar automáticamente.');
+    });
+  }
+
+  if (els.btnNetoCompartir) {
+    els.btnNetoCompartir.addEventListener('click', async () => {
+      const shareUrl = getCanonicalShareUrl('neto');
+      if (navigator.share && typeof navigator.share === 'function') {
+        try {
+          await navigator.share({
+            title: NETO_SHARE_TITLE,
+            text: NETO_SHARE_TEXT,
+            url: shareUrl
+          });
+          setNetoAccionEstado('Listo para compartir.');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            return;
+          }
+        }
+      }
+      const copied = await copyTextToClipboard(`${NETO_SHARE_TEXT} ${shareUrl}`);
+      setNetoAccionEstado(copied ? 'Enlace copiado. Ya puedes compartirlo.' : 'Copia la dirección del navegador para compartirla.');
+    });
+  }
+
+  if (els.btnNetoCopiar) {
+    els.btnNetoCopiar.addEventListener('click', async () => {
+      const shareUrl = getCanonicalShareUrl('neto');
+      const copied = await copyTextToClipboard(shareUrl);
+      setNetoAccionEstado(copied ? 'Enlace copiado.' : 'No se pudo copiar automáticamente.');
     });
   }
 
@@ -1786,8 +2091,27 @@ if (typeof document !== 'undefined') {
     });
   }
 
+  function syncSharedGrossFromSubida() {
+    if (els.netoSueldoInput && document.activeElement !== els.netoSueldoInput) {
+      els.netoSueldoInput.value = els.sueldoInput.value;
+    }
+  }
+
+  function syncSharedGrossFromNeto() {
+    const newGross = sanitizeAmount(els.netoSueldoInput.value);
+    const prevGross = sanitizeAmount(els.sueldoInput.value);
+    if (inputMode === 'nuevo') {
+      const prevSubida = Math.max(0, sanitizeAmount(els.subidaInput.value) - prevGross);
+      els.subidaInput.value = formatInputFromNumber(newGross + prevSubida);
+    }
+    if (document.activeElement !== els.sueldoInput) {
+      els.sueldoInput.value = els.netoSueldoInput.value;
+    }
+  }
+
   els.sueldoInput.addEventListener('input', () => {
     applyLiveCurrencyMask(els.sueldoInput);
+    syncSharedGrossFromSubida();
     update();
   });
 
@@ -1796,7 +2120,15 @@ if (typeof document !== 'undefined') {
     update();
   });
 
-  [els.sueldoInput, els.subidaInput].forEach((inputEl) => {
+  if (els.netoSueldoInput) {
+    els.netoSueldoInput.addEventListener('input', () => {
+      applyLiveCurrencyMask(els.netoSueldoInput);
+      syncSharedGrossFromNeto();
+      update();
+    });
+  }
+
+  [els.sueldoInput, els.subidaInput, els.netoSueldoInput].filter(Boolean).forEach((inputEl) => {
     inputEl.addEventListener('keydown', (e) => {
       if (e.key === 'Backspace' && inputEl.selectionStart === inputEl.selectionEnd) {
         const val = inputEl.value;
@@ -1806,6 +2138,8 @@ if (typeof document !== 'undefined') {
           const digitsOnly = val.slice(0, -2);
           inputEl.value = digitsOnly.slice(0, -1);
           applyLiveCurrencyMask(inputEl);
+          if (inputEl === els.sueldoInput) syncSharedGrossFromSubida();
+          if (inputEl === els.netoSueldoInput) syncSharedGrossFromNeto();
           update();
         }
       }
@@ -1816,8 +2150,56 @@ if (typeof document !== 'undefined') {
       } else {
         inputEl.value = formatInputFromNumber(sanitizeAmount(inputEl.value));
       }
+      if (inputEl === els.sueldoInput) syncSharedGrossFromSubida();
+      if (inputEl === els.netoSueldoInput) syncSharedGrossFromNeto();
       update();
     });
+  });
+
+  els.netoPagasInputs.forEach((radioEl) => {
+    radioEl.addEventListener('change', update);
+  });
+
+  els.netoPresetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sueldoPreset = sanitizeAmount(btn.dataset.netoSueldo);
+      const formatted = formatInputFromNumber(sueldoPreset);
+      if (els.netoSueldoInput) els.netoSueldoInput.value = formatted;
+      syncSharedGrossFromNeto();
+      els.sueldoInput.value = formatted;
+      update();
+    });
+  });
+
+  els.toolTabs.forEach((tab, idx) => {
+    tab.addEventListener('click', () => {
+      applyActiveTool(tab.dataset.tool, { updateHistory: true });
+    });
+    tab.addEventListener('keydown', (e) => {
+      let targetIdx = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        targetIdx = (idx + 1) % els.toolTabs.length;
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        targetIdx = (idx - 1 + els.toolTabs.length) % els.toolTabs.length;
+      } else if (e.key === 'Home') {
+        targetIdx = 0;
+      } else if (e.key === 'End') {
+        targetIdx = els.toolTabs.length - 1;
+      }
+      if (targetIdx !== null) {
+        e.preventDefault();
+        const nextTab = els.toolTabs[targetIdx];
+        applyActiveTool(nextTab.dataset.tool, { updateHistory: true });
+        nextTab.focus();
+      }
+    });
+  });
+
+  window.addEventListener('popstate', () => {
+    applyActiveTool(resolveToolFromHash(), { updateHistory: false });
+  });
+  window.addEventListener('hashchange', () => {
+    applyActiveTool(resolveToolFromHash(), { updateHistory: false });
   });
 
   els.modeBtns.forEach((btn) => {
@@ -1844,6 +2226,7 @@ if (typeof document !== 'undefined') {
       const sueldoPreset = sanitizeAmount(btn.dataset.sueldo);
       const subidaPreset = sanitizeAmount(btn.dataset.subida);
       els.sueldoInput.value = formatInputFromNumber(sueldoPreset);
+      syncSharedGrossFromSubida();
       els.subidaInput.value = formatInputFromNumber(
         inputMode === 'nuevo' ? sueldoPreset + subidaPreset : subidaPreset
       );
@@ -1960,9 +2343,17 @@ if (typeof document !== 'undefined') {
   if (form) {
     form.addEventListener('submit', (e) => e.preventDefault());
   }
+  const netoForm = document.getElementById('neto-form');
+  if (netoForm) {
+    netoForm.addEventListener('submit', (e) => e.preventDefault());
+  }
 
   els.sueldoInput.value = formatInputFromNumber(els.sueldoInput.value);
   els.subidaInput.value = formatInputFromNumber(els.subidaInput.value);
+  if (els.netoSueldoInput) {
+    els.netoSueldoInput.value = els.sueldoInput.value;
+  }
+  applyActiveTool(resolveToolFromHash(), { updateHistory: false });
   update();
 }
 
@@ -1980,6 +2371,7 @@ if (typeof module !== 'undefined' && module.exports) {
     calcularSeguridadSocial,
     calcularBaseLiquidable,
     calcularIRPF,
+    calcularSalarioNeto,
     computeNiceMax,
     sanitizeAmount
   };

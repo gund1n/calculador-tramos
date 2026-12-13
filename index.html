@@ -27,15 +27,42 @@
 <body>
   <header class="site-header">
     <div class="container">
-      <p class="eyebrow">Calculadora orientativa<span class="desktop-only-inline"> · Escala general de referencia</span><span class="mobile-only-inline"> · IRPF</span></p>
-      <h1>¿Te compensa aceptar la subida?</h1>
-      <p class="lead">
-        Descubre cuánto te llevas en neto en 10 segundos.<span class="desktop-only-inline"> El IRPF es <strong>progresivo por tramos</strong>: el porcentaje más alto solo se aplica a la parte que supera el límite, nunca a todo tu salario.</span>
+      <p class="eyebrow desktop-only-block">Calculadora orientativa · Escala general de referencia · IRPF España</p>
+      <nav class="tool-nav" aria-label="Calculadoras fiscales">
+        <div class="tool-tablist" role="tablist" aria-label="Elegir calculadora">
+          <button
+            type="button"
+            id="tab-subida"
+            class="tool-tab"
+            role="tab"
+            aria-selected="true"
+            tabindex="0"
+            data-tool="subida"
+          >
+            Subida salarial
+          </button>
+          <button
+            type="button"
+            id="tab-neto"
+            class="tool-tab"
+            role="tab"
+            aria-selected="false"
+            tabindex="-1"
+            data-tool="neto"
+          >
+            Salario neto
+          </button>
+        </div>
+      </nav>
+      <h1 id="site-h1">¿Te compensa aceptar la subida?</h1>
+      <p class="lead" id="site-lead">
+        <span id="site-lead-short">Descubre cuánto te llevas en neto en 10 segundos.</span><span class="desktop-only-inline" id="site-lead-extra"> El IRPF es <strong>progresivo por tramos</strong>: el porcentaje más alto solo se aplica a la parte que supera el límite, nunca a todo tu salario.</span>
       </p>
     </div>
   </header>
 
   <main class="container">
+    <div id="panel-subida" class="tool-panel" role="tabpanel" aria-labelledby="tab-subida">
     <section class="card input-card" aria-labelledby="titulo-datos">
       <div class="section-head">
         <h2 id="titulo-datos">Tus cifras anuales</h2>
@@ -126,6 +153,7 @@
         </div>
       </div>
 
+      <div id="ajustes-slot-subida" class="advanced-slot">
       <div class="advanced-panel" id="ajustes-avanzados">
         <button
           type="button"
@@ -228,6 +256,7 @@
             </div>
           </div>
         </div>
+      </div>
       </div>
     </section>
 
@@ -412,6 +441,153 @@
         </div>
       </div>
     </section>
+    </div>
+
+    <div id="panel-salario-neto" class="tool-panel" role="tabpanel" aria-labelledby="tab-neto" hidden>
+      <section class="card input-card" aria-labelledby="titulo-datos-neto">
+        <div class="section-head">
+          <h2 id="titulo-datos-neto">Tu sueldo bruto anual</h2>
+          <p class="muted">Sin datos personales · Cálculo local</p>
+        </div>
+
+        <form id="neto-form" class="input-grid neto-input-grid" novalidate>
+          <div class="field">
+            <label for="neto-sueldo-bruto">Sueldo bruto anual</label>
+            <div class="input-wrap">
+              <input
+                id="neto-sueldo-bruto"
+                name="netoSueldoBruto"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                value="39.000 €"
+                aria-describedby="ayuda-neto-sueldo"
+              >
+            </div>
+            <span id="ayuda-neto-sueldo" class="field-hint">Total anual antes de impuestos y cotizaciones.</span>
+          </div>
+
+          <fieldset class="field pagas-fieldset">
+            <legend>Número de pagas</legend>
+            <div class="pagas-switch" role="presentation">
+              <label class="paga-option">
+                <input type="radio" name="netoPagas" id="neto-pagas-12" value="12" checked>
+                <span>12 pagas</span>
+              </label>
+              <label class="paga-option">
+                <input type="radio" name="netoPagas" id="neto-pagas-14" value="14">
+                <span>14 pagas</span>
+              </label>
+            </div>
+            <span class="field-hint">Prorrateadas (12) o con dos extras (14).</span>
+          </fieldset>
+        </form>
+
+        <div class="presets" aria-label="Ejemplos rápidos de salario neto">
+          <span class="presets-label">Prueba un sueldo de referencia:</span>
+          <div class="presets-grid">
+            <button type="button" class="preset-btn neto-preset-btn" data-neto-sueldo="23500">
+              <span class="preset-nums">23.500&nbsp;€</span>
+              <span class="preset-tag">Tramo del 24&nbsp;%</span>
+            </button>
+            <button type="button" class="preset-btn neto-preset-btn is-active" data-neto-sueldo="39000">
+              <span class="preset-nums">39.000&nbsp;€</span>
+              <span class="preset-tag">Tramo del 30&nbsp;%</span>
+            </button>
+            <button type="button" class="preset-btn neto-preset-btn" data-neto-sueldo="64000">
+              <span class="preset-nums">64.000&nbsp;€</span>
+              <span class="preset-tag">Tramo del 37&nbsp;%</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="ajustes-slot-neto" class="advanced-slot"></div>
+      </section>
+
+      <section class="hero-result" id="neto-resultado-principal" aria-live="polite">
+        <p class="hero-kicker" id="neto-hero-kicker">Neto anual estimado</p>
+        <h2 class="hero-gain hero-gain-single" id="neto-hero-heading" aria-labelledby="neto-hero-kicker neto-res-anual">
+          <span id="neto-res-anual" class="hero-neto-num">29.014,50 €</span>
+        </h2>
+        <p class="hero-sub" id="neto-res-por-paga">2.417,88 € por paga (12 pagas) · Retención estimada: 19,10 %</p>
+        <p class="hero-trust" id="neto-hero-trust-note">Estimación anual orientativa, no es una nómina exacta · Escala general de referencia por defecto · Sin guardar tus datos</p>
+        <div class="callout-actions">
+          <button type="button" id="btn-neto-compartir" class="action-btn action-btn-primary">Compartir herramienta</button>
+          <button type="button" id="btn-neto-copiar" class="action-btn action-btn-secondary">Copiar enlace</button>
+          <div class="callout-meta-row">
+            <span id="neto-accion-estado" class="copy-status" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="deep-dive neto-breakdown-section" aria-labelledby="titulo-neto-detalle">
+        <h2 id="titulo-neto-detalle" class="callout-title">Cómo se reparte tu sueldo bruto</h2>
+
+        <div class="metrics-grid metrics-four" aria-label="Resumen anual estimado de salario neto">
+          <article class="metric-card">
+            <p class="metric-label" id="neto-label-paga">Neto por paga (12 pagas)</p>
+            <p class="metric-value metric-value-sm" id="neto-metric-paga">2.417,88 €</p>
+            <p class="metric-sub" id="neto-metric-paga-alt">En 14 pagas: 2.072,46 €</p>
+          </article>
+
+          <article class="metric-card">
+            <p class="metric-label">Seguridad Social anual</p>
+            <p class="metric-value metric-value-ink" id="neto-metric-ss">2.535,00 €</p>
+            <p class="metric-sub" id="neto-metric-ss-pct">6,50 % sobre bruto</p>
+          </article>
+
+          <article class="metric-card">
+            <p class="metric-label">IRPF estimado anual</p>
+            <p class="metric-value metric-value-ink" id="neto-metric-irpf">7.450,50 €</p>
+            <p class="metric-sub" id="neto-metric-retencion">Retención efectiva: 19,10 %</p>
+          </article>
+
+          <article class="metric-card">
+            <p class="metric-label">Tramo marginal</p>
+            <p class="metric-value metric-value-ink" id="neto-metric-marginal">30 %</p>
+            <p class="metric-sub" id="neto-metric-marginal-sub">Solo sobre la parte que entra en ese tramo</p>
+          </article>
+        </div>
+
+        <div class="proportion-block" aria-labelledby="titulo-barra-reparto">
+          <div class="proportion-head">
+            <h3 id="titulo-barra-reparto">Reparto proporcional de tu bruto anual</h3>
+            <span id="neto-barra-bruto" class="muted">Total: 39.000 €</span>
+          </div>
+
+          <div class="proportion-bar" id="neto-barra-proporcional" role="img" aria-label="Reparto proporcional del salario bruto entre neto, IRPF y Seguridad Social">
+            <div class="prop-seg prop-seg-neto" id="neto-seg-neto" style="width: 74.4%">
+              <span class="prop-seg-text" id="neto-seg-neto-txt">Neto 74,4 %</span>
+            </div>
+            <div class="prop-seg prop-seg-irpf" id="neto-seg-irpf" style="width: 19.1%">
+              <span class="prop-seg-text" id="neto-seg-irpf-txt">IRPF 19,1 %</span>
+            </div>
+            <div class="prop-seg prop-seg-ss" id="neto-seg-ss" style="width: 6.5%">
+              <span class="prop-seg-text" id="neto-seg-ss-txt">SS 6,5 %</span>
+            </div>
+          </div>
+
+          <ul class="proportion-legend" id="neto-leyenda-reparto">
+            <li class="prop-item">
+              <span class="prop-item-head"><span class="swatch swatch-neto" aria-hidden="true"></span><strong>Salario neto</strong></span>
+              <span class="prop-item-vals"><strong id="neto-leg-neto-pct">74,40 %</strong> · <span id="neto-leg-neto-eur">29.014,50 €</span></span>
+            </li>
+            <li class="prop-item">
+              <span class="prop-item-head"><span class="swatch swatch-irpf" aria-hidden="true"></span><strong>IRPF estimado</strong></span>
+              <span class="prop-item-vals"><strong id="neto-leg-irpf-pct">19,10 %</strong> · <span id="neto-leg-irpf-eur">7.450,50 €</span></span>
+            </li>
+            <li class="prop-item">
+              <span class="prop-item-head"><span class="swatch swatch-ss" aria-hidden="true"></span><strong>Seguridad Social</strong></span>
+              <span class="prop-item-vals"><strong id="neto-leg-ss-pct">6,50 %</strong> · <span id="neto-leg-ss-eur">2.535,00 €</span></span>
+            </li>
+          </ul>
+
+          <p class="neto-explainer-text" id="neto-explicacion-breve">
+            Para calcular el IRPF, de tus 39.000 € brutos se restan 2.535 € de Seguridad Social y 2.000 € de otros gastos deducibles (que reducen la base, no el sueldo cobrado) para obtener una base liquidable de 34.465 €. Sobre ella se aplican los tramos progresivos del IRPF (Escala general de referencia) descontando el efecto del mínimo personal y familiar (5.550 €).
+          </p>
+        </div>
+      </section>
+    </div>
 
     <aside class="disclaimer" id="bloque-supuestos" aria-labelledby="titulo-aviso">
       <button
@@ -436,7 +612,7 @@
               <strong>Qué cambia solo si abres «Ajustes avanzados»:</strong> sustituye la tarifa autonómica de referencia por la escala de la <strong>comunidad autónoma</strong> elegida (régimen común), añade el <strong>mínimo por descendientes</strong> (hijos y menores de 3 años), el <strong>mínimo por discapacidad</strong> (y gastos de asistencia) y los ajustes de <strong>situación familiar</strong> (reducción en base por tributación conjunta/monoparental o incremento de mínimo en mayores de 65/75 años). En declaraciones individuales con dos progenitores, el mínimo por hijos suele prorratearse al 50 %; aquí se muestra el importe íntegro de referencia.
             </li>
             <li>
-              <strong>Solo orientativo, no es asesoramiento fiscal personalizado:</strong> no incluye deducciones autonómicas o estatales particulares, reducciones específicas por rentas bajas del trabajo ni los regímenes forales de País Vasco y Navarra.
+              <strong>Solo orientativo, no es asesoramiento fiscal personalizado ni una nómina exacta:</strong> el cálculo de salario neto es una estimación anual repartida entre 12 o 14 pagas. La retención mensual real de tu nómina puede variar según tipo de contrato, pagas extras prorrateadas o ajustes de empresa. No incluye deducciones autonómicas o estatales particulares, reducciones específicas por rentas bajas del trabajo ni los regímenes forales de País Vasco y Navarra.
             </li>
             <li>
               <strong>Privacidad total:</strong> no solicitamos datos personales, no utilizamos cookies ni almacenamiento local y no guardamos ni enviamos tus cifras a ningún servidor.

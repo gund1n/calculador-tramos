@@ -108,8 +108,71 @@ body {
   display: none;
 }
 
+.desktop-only-block {
+  display: none;
+}
+
 .mobile-only-inline {
   display: inline;
+}
+
+/* Navegación editorial entre herramientas (Subida salarial / Salario neto) */
+.tool-nav {
+  margin: 0 0 6px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.tool-tablist {
+  display: flex;
+  align-items: stretch;
+  gap: 18px;
+}
+
+.tool-tab {
+  appearance: none;
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 6px 2px 7px;
+  min-height: 34px;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tool-tab:hover {
+  color: var(--ink);
+}
+
+.tool-tab[aria-selected="true"] {
+  color: var(--ink);
+}
+
+.tool-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  border-bottom: 3px solid var(--accent);
+}
+
+.tool-tab:focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sharp);
+}
+
+.tool-panel[hidden] {
+  display: none;
+}
+
+.advanced-slot {
+  display: block;
 }
 
 /* Flujo editorial continuo separado por líneas finas */
@@ -288,6 +351,84 @@ h3 {
   display: none;
   font-size: 0.76rem;
   color: var(--ink-muted);
+}
+
+/* Selector accesible 12 / 14 pagas (radio nativos con aspecto editorial) */
+.pagas-fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.pagas-fieldset legend {
+  padding: 0;
+  margin: 0 0 3px;
+  font-weight: 600;
+  font-size: 0.74rem;
+  color: var(--ink-secondary);
+  line-height: 1.2;
+}
+
+.pagas-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-sharp);
+  background: var(--paper-bright);
+  min-height: 42px;
+}
+
+.paga-option {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  cursor: pointer;
+  margin: 0;
+}
+
+.paga-option + .paga-option {
+  border-left: 1px solid var(--ink);
+}
+
+.paga-option input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+.paga-option span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 6px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.paga-option:hover span {
+  background: var(--paper-tint);
+}
+
+.paga-option input[type="radio"]:checked + span {
+  background: #3e3b36;
+  color: var(--paper-bright);
+}
+
+.paga-option input[type="radio"]:focus-visible + span {
+  position: relative;
+  z-index: 2;
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--paper-bright);
 }
 
 /* Deslizador táctil redondo en verde sobrio */
@@ -707,6 +848,16 @@ h3 {
   padding: 9px 0 11px;
 }
 
+.hero-kicker {
+  margin: 0 0 3px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  line-height: 1.2;
+}
+
 .hero-gain {
   margin: 0 0 4px;
   font-family: var(--font-serif);
@@ -715,6 +866,12 @@ h3 {
   line-height: 1.1;
   letter-spacing: -0.02em;
   color: var(--ink);
+}
+
+.hero-gain-single {
+  font-size: clamp(1.85rem, 8.4vw, 2.85rem);
+  line-height: 1.06;
+  white-space: nowrap;
 }
 
 .hero-neto-num {
@@ -1014,6 +1171,161 @@ h3 {
   letter-spacing: -0.02em;
   color: var(--accent);
   line-height: 1.08;
+}
+
+.metric-value-sm {
+  font-size: clamp(1.18rem, 4.4vw, 1.55rem);
+}
+
+.metric-value-ink {
+  font-size: clamp(1.15rem, 4.2vw, 1.55rem);
+  color: var(--ink);
+}
+
+/* Cuadrícula de 4 indicadores en Salario neto */
+.metrics-four {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--rule);
+}
+
+.metrics-four .metric-card {
+  padding: 12px 10px 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.metrics-four .metric-card:nth-child(2n) {
+  padding: 12px 0 12px 12px;
+  border-left: 1px solid var(--rule);
+}
+
+/* Barra proporcional de reparto del salario bruto */
+.neto-breakdown-section {
+  padding-bottom: 18px;
+}
+
+.proportion-block {
+  padding-top: 16px;
+}
+
+.proportion-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 10px;
+}
+
+.proportion-head h3 {
+  margin: 0;
+  font-size: 0.96rem;
+}
+
+.proportion-bar {
+  display: flex;
+  width: 100%;
+  min-height: 34px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-sharp);
+  overflow: hidden;
+  background: var(--paper-tint);
+}
+
+.prop-seg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+  transition: width 0.2s ease;
+}
+
+.prop-seg + .prop-seg {
+  border-left: 2px solid var(--paper);
+}
+
+.prop-seg-neto {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.prop-seg-irpf {
+  background: #3e3b36;
+  color: var(--paper-bright);
+}
+
+.prop-seg-ss {
+  background: #7a746a;
+  color: #ffffff;
+}
+
+.prop-seg-text {
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  padding: 0 5px;
+  overflow: hidden;
+  text-overflow: clip;
+}
+
+.proportion-legend {
+  list-style: none;
+  margin: 10px 0 12px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.prop-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px dotted var(--rule);
+  font-size: 0.84rem;
+}
+
+.prop-item-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+}
+
+.prop-item-vals {
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.prop-item-vals strong {
+  color: var(--ink);
+}
+
+.swatch-neto {
+  background: var(--accent);
+}
+
+.swatch-irpf {
+  background: #3e3b36;
+}
+
+.swatch-ss {
+  background: #7a746a;
+}
+
+.neto-explainer-text {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.48;
+  color: var(--ink-secondary);
+}
+
+.neto-explainer-text strong {
+  color: var(--ink);
 }
 
 .metric-sub {
@@ -1550,8 +1862,66 @@ h3 {
     display: inline;
   }
 
+  .desktop-only-block {
+    display: block;
+  }
+
   .mobile-only-inline {
     display: none;
+  }
+
+  .tool-nav {
+    margin: 0 0 10px;
+  }
+
+  .tool-tab {
+    font-size: 0.88rem;
+    min-height: 40px;
+    padding: 8px 2px 9px;
+  }
+
+  .pagas-fieldset legend {
+    font-size: 0.86rem;
+  }
+
+  .paga-option span {
+    font-size: 0.92rem;
+  }
+
+  .metrics-four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .metrics-four .metric-card {
+    padding: 16px 16px 16px 0;
+    border-bottom: none;
+  }
+
+  .metrics-four .metric-card + .metric-card {
+    padding: 16px 16px 16px 16px;
+    border-left: 1px solid var(--rule);
+  }
+
+  .metrics-four .metric-card:last-child {
+    padding-right: 0;
+  }
+
+  .proportion-legend {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .prop-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    border-bottom: none;
+    border-top: 1px solid var(--rule);
+    padding: 10px 0 0;
+  }
+
+  .neto-explainer-text {
+    font-size: 0.92rem;
   }
 
   .container {

@@ -18,10 +18,17 @@ Cuando toques la fórmula, los tramos, la Seguridad Social, el mínimo personal 
 
 ## Casos de prueba obligatorios, ajustes por defecto
 Deben dar esto con margen de 2 €. Si no cuadran, parar, enseñar desglose y no publicar.
+
+### Subida salarial
 - 39.000 € + 3.000 € de subida = +1.818,60 € netos al año.
 - 23.500 € + 2.000 € de subida = +1.322,65 € netos al año.
 - 64.000 € + 4.000 € de subida = +2.354,49 € netos al año.
 - Nuevo salario equivalente: 39.000 € a 42.000 € debe dar lo mismo que 39.000 € + 3.000 €.
+
+### Salario neto (reutilizando el mismo motor)
+- 23.500 € brutos = 18.856,10 € netos al año; 1.571,34 € en 12 pagas; 1.346,86 € en 14 pagas.
+- 39.000 € brutos = 29.014,50 € netos al año; 2.417,88 € en 12 pagas; 2.072,46 € en 14 pagas.
+- 64.000 € brutos = 43.902,94 € netos al año; 3.658,58 € en 12 pagas; 3.135,92 € en 14 pagas.
 
 ## Desglose que debes enseñar si algo no cuadra
 Seguridad Social antes y después, base liquidable antes y después, cuota IRPF antes y después, tipo medio antes y después, tipo marginal antes y después y neto extra. Sin redondear a centenas y sin aplicar el tipo marginal más alto a toda la subida.
