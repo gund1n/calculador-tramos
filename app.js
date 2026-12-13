@@ -259,7 +259,7 @@ function formatStaticEuroLabel(val) {
   const rounded = Math.round(val * 100) / 100;
   const parts = rounded.toFixed(Math.abs(rounded - Math.round(rounded)) < 0.005 ? 0 : 2).split('.');
   parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  return parts.length > 1 ? `${parts[0]},${parts[1]} €` : `${parts[0]} €`;
+  return parts.length > 1 ? `${parts[0]},${parts[1]}\u00A0€` : `${parts[0]}\u00A0€`;
 }
 
 function rateAt(escala, value) {
